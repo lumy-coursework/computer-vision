@@ -25,6 +25,17 @@ python inpaint.py --image foto.jpg --mask mask.png --method telea
 python inpaint.py --image foto.jpg --mask mask.png --method diffusion --steps 20 --guidance 4
 ```
 
+## Keluaran `run_all.py`
+
+| Lokasi | Isi |
+|---|---|
+| `results/metrics.csv` | metrik tiap foto, luas mask, dan metode |
+| `results/tables/` | rata-rata per metode, per kondisi, ablation, dan suara responden |
+| `results/figures/` | grid perbandingan, potongan zoom, grafik ablation |
+| `results/survey.html` | form penilaian responden |
+
+Kode jawaban responden disimpan di `data/survey_responses.txt`, satu kode per baris.
+
 ## Model
 
 - LaMa: `big-lama.pt` (TorchScript) dari rilis `enesmsahin/simple-lama-inpainting`.
