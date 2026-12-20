@@ -13,9 +13,10 @@ def psnr(truth, output, mask=None):
     return float("inf") if mse == 0 else float(10 * np.log10(255.0 ** 2 / mse))
 
 
-def ssim(truth, output, mask=None):
+def ssim(truth, output, mask):
+    """SSIM di wilayah mask dan di seluruh citra, dari satu peta SSIM yang sama."""
     mean, ssim_map = structural_similarity(truth, output, channel_axis=2, data_range=255, full=True)
-    return float(mean if mask is None else ssim_map[mask > 0].mean())
+    return float(ssim_map[mask > 0].mean()), float(mean)
 
 
 def lpips_distance(truth, output, mask=None):
@@ -42,8 +43,9 @@ def lpips_distance(truth, output, mask=None):
 
 def evaluate(truth, output, mask):
     row = {}
-    for region, region_mask in (("mask", mask), ("full", None)):
+    ssim_values = ssim(truth, output, mask)
+    for region, region_mask, ssim_value in (("mask", mask, ssim_values[0]), ("full", None, ssim_values[1])):
         row[f"psnr_{region}"] = psnr(truth, output, region_mask)
-        row[f"ssim_{region}"] = ssim(truth, output, region_mask)
+        row[f"ssim_{region}"] = ssim_value
         row[f"lpips_{region}"] = lpips_distance(truth, output, region_mask)
     return row
