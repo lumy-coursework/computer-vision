@@ -9,7 +9,7 @@ from download_models import DIFFUSION_ID, LAMA_PATH
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 SEED = 40
-LAMA_MAX_SIDE = 1536  # batas agar muat di GPU 6 GB
+LAMA_SHORT_SIDE = 512  # sama dengan diffusion; di 1024 px LaMa gagal mengisi lubang besar
 DIFFUSION_SHORT_SIDE = 512  # resolusi latih Stable Diffusion 1.5
 # prompt generik yang sama untuk semua foto; tanpa ini model sering menggambar objek baru di mask besar
 PROMPT = "background, seamless texture, photograph"
@@ -48,7 +48,7 @@ def load_lama():
 def lama(image, mask):
     """Baseline deep learning: LaMa pretrained (Fast Fourier Convolution)."""
     height, width = mask.shape
-    scale = min(1.0, LAMA_MAX_SIDE / max(height, width))
+    scale = min(1.0, LAMA_SHORT_SIDE / min(height, width))
     small, small_mask = image, mask
     if scale < 1:
         small, small_mask = resize_pair(image, mask, (round(width * scale), round(height * scale)))

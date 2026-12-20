@@ -29,14 +29,15 @@ def lpips_distance(truth, output, mask=None):
         box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
         truth, output = truth[box], output[box]
     if _lpips_model is None:
-        _lpips_model = lpips.LPIPS(net="alex")
+        _lpips_model = lpips.LPIPS(net="alex").to("cuda" if torch.cuda.is_available() else "cpu")
 
     def to_tensor(image):
         rgb = image[:, :, ::-1].copy()
         return torch.from_numpy(rgb).permute(2, 0, 1).float()[None] / 127.5 - 1
 
+    device = next(_lpips_model.parameters()).device
     with torch.no_grad():
-        return float(_lpips_model(to_tensor(truth), to_tensor(output)))
+        return float(_lpips_model(to_tensor(truth).to(device), to_tensor(output).to(device)))
 
 
 def evaluate(truth, output, mask):
