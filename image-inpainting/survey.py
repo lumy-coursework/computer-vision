@@ -1,13 +1,21 @@
-"""Penilaian subyektif: buat form HTML untuk responden dan hitung suaranya.
+"""Penilaian subyektif: siapkan bahan form responden dan hitung suaranya.
 
-python survey.py   membuat results/survey.html dan menghitung data/survey_responses.txt bila ada
+python survey.py   membuat results/survey.html dan results/survey_images/, lalu menghitung
+                   data/survey_responses.txt atau data/survey_responses.csv bila ada
+
+Google Form: tiap foto punya folder results/survey_images/fotoXX/ berisi A.jpg, B.jpg, C.jpg.
+Form memakai gambar yang sama, dengan satu soal per foto berjudul "Foto 1" dan seterusnya. Huruf ke metode diacak per foto dan dicatat di
+data/survey_key.csv. Unduh jawaban sebagai CSV ke data/survey_responses.csv.
+
 
 Form menampilkan hasil semua metode dalam urutan acak tanpa nama. Setelah selesai,
 responden mendapat kode (misalnya VK040-0120120120). Tempel satu kode per baris
 di data/survey_responses.txt. Digit ke-n adalah metode pilihan pada foto ke-n.
 """
 import base64
+import csv
 import json
+import random
 import re
 from pathlib import Path
 
@@ -15,10 +23,15 @@ import cv2
 
 from analyze import METHOD_NAMES
 from dataset import OUT, TABLES, list_photos, write_csv
+from methods import SEED
 
 RATIO = 25
 RESPONSES = Path("data/survey_responses.txt")
+FORM_RESPONSES = Path("data/survey_responses.csv")
+KEY = Path("data/survey_key.csv")
 FORM = OUT / "survey.html"
+IMAGES = OUT / "survey_images"
+LABELS = "ABC"
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -72,7 +85,46 @@ def build_form(photos):
     print(f"Form responden: {FORM}")
 
 
-def count_votes(photos):
+def build_form_images(photos):
+    """Gambar anonim untuk Google Form. Kunci huruf ke metode dibuat sekali, lalu tidak berubah."""
+    if not KEY.exists():
+        rng = random.Random(SEED)
+        rows = []
+        for photo in photos:
+            methods = list(METHOD_NAMES)
+            rng.shuffle(methods)
+            rows += [{"photo": photo.stem, "label": label, "method": method} for label, method in zip(LABELS, methods)]
+        write_csv(KEY, rows)
+    with open(KEY, newline="", encoding="utf-8") as file:
+        key = list(csv.DictReader(file))
+    for row in key:
+        folder = IMAGES / row["photo"]
+        folder.mkdir(parents=True, exist_ok=True)
+        image = cv2.imread(str(OUT / f"{row['photo']}_{RATIO}_{row['method']}.png"))
+        image = cv2.resize(image, None, fx=0.75, fy=0.75, interpolation=cv2.INTER_AREA)
+        cv2.imwrite(str(folder / f"{row['label']}.jpg"), image, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    print(f"Gambar Google Form: {IMAGES}/")
+    return {(row["photo"], row["label"]): row["method"] for row in key}
+
+
+def read_form_votes(photos, key):
+    """Jawaban Google Form (CSV dari tab Responses) menjadi daftar indeks metode per responden."""
+    with open(FORM_RESPONSES, newline="", encoding="utf-8-sig") as file:
+        rows = list(csv.DictReader(file))
+    votes = []
+    for number, row in enumerate(rows, 1):
+        vote = []
+        for index, photo in enumerate(photos, 1):
+            column = next((c for c in row if re.fullmatch(rf"Foto {index}\b.*", c.strip())), None)
+            answer = (row.get(column) or "").strip().upper() if column else ""
+            if answer not in LABELS:
+                raise ValueError(f"{FORM_RESPONSES} responden ke-{number}: jawaban Foto {index} tidak valid ({answer!r})")
+            vote.append(METHOD_NAMES.index(key[photo.stem, answer]))
+        votes.append(vote)
+    return votes
+
+
+def read_code_votes(photos):
     codes = [line.strip() for line in RESPONSES.read_text(encoding="utf-8").splitlines() if line.strip()]
     pattern = re.compile(rf"VK040-([0-{len(METHOD_NAMES) - 1}]{{{len(photos)}}})")
     votes = []
@@ -81,6 +133,10 @@ def count_votes(photos):
         if not match:
             raise ValueError(f"{RESPONSES} baris ke-{number} tidak valid: {code}")
         votes.append([int(digit) for digit in match[1]])
+    return votes
+
+
+def count_votes(photos, votes):
     if not votes:
         return
     rows = [{"photo": photo.name, **{name: sum(v[i] == m for v in votes) for m, name in enumerate(METHOD_NAMES)}}
@@ -93,8 +149,13 @@ def count_votes(photos):
 def main():
     photos = list_photos()
     build_form(photos)
+    key = build_form_images(photos)
+    votes = []
     if RESPONSES.exists():
-        count_votes(photos)
+        votes += read_code_votes(photos)
+    if FORM_RESPONSES.exists():
+        votes += read_form_votes(photos, key)
+    count_votes(photos, votes)
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@ python inpaint.py --image foto.jpg --mask mask.png --method diffusion --steps 20
 | `results/figures/` | grid perbandingan, potongan zoom, grafik ablation |
 | `results/survey.html` | form penilaian responden |
 
-Kode jawaban responden disimpan di `data/survey_responses.txt`, satu kode per baris.
+Penilaian responden memakai Google Form dengan gambar dari `results/survey_images/` (susunan metode di balik huruf A, B, C diacak untuk tiap foto). Kunci huruf ke metode ada di `data/survey_key.csv`. Jawaban diunduh sebagai CSV ke `data/survey_responses.csv`, lalu dihitung oleh `survey.py`. Form HTML (`results/survey.html`, kode di `data/survey_responses.txt`) tetap tersedia sebagai cadangan.
 
 ## Model
 
