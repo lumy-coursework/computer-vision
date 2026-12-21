@@ -5,3 +5,11 @@ models/
 *.ckpt
 *.safetensors
 .venv/
+
+# slide dibuat dan dikumpulkan terpisah
+presentasi/
+*.pptx
+~$*
+
+# skrip sekali pakai untuk membuat Google Form
+create_google_form.gs
