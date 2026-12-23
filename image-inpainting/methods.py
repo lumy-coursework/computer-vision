@@ -84,10 +84,6 @@ def load_diffusion():
 
 
 def diffusion(image, mask, steps=30, guidance=7.5, prompt=PROMPT, seed=SEED):
-    """Model deep kedua (D2 mod 3 = 1): Stable Diffusion 1.5 inpainting.
-
-    guidance = bobot classifier-free guidance; <= 1 berarti prompt nyaris tidak berpengaruh.
-    """
     from PIL import Image
 
     height, width = mask.shape
