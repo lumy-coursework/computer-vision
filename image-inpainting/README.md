@@ -66,7 +66,7 @@ Foto utama dipotret pada 21 Desember 2026 dan frame NRP pada 23 Desember 2026. K
 
 Catatan frame NRP:
 
-- `foto04_nrp.jpg`: pizzanya sudah habis dimakan dan kotaknya sudah dibuang, jadi frame ini hanya menunjukkan kertas NRP di lokasi yang sama.
+- `foto04_nrp.jpg`: pemotretan frame NRP tertunda karena kamera ponsel bermasalah. Saat dipotret, pizzanya sudah habis dimakan dan kotaknya sudah dibuang, jadi frame ini hanya menunjukkan kertas NRP di lokasi yang sama.
 - `foto05_nrp.jpg` dan `foto08_nrp.jpg`: hitam sebagian karena masalah kamera tersebut.
 
 Waktu dan perangkat pemotretan setiap foto bisa diperiksa lewat EXIF.
