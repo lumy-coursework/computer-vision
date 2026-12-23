@@ -10,3 +10,6 @@ lpips==0.1.4
 diffusers==0.43.0
 transformers==5.27.1
 accelerate==1.16.0
+# notebook demo.ipynb
+pandas==3.1.2
+ipykernel==7.4.0

@@ -28,7 +28,12 @@ def main():
     if image is None or mask is None:
         parser.error("citra atau mask tidak bisa dibaca")
     if mask.shape != image.shape[:2]:
-        parser.error(f"ukuran mask {mask.shape} berbeda dengan citra {image.shape[:2]}")
+        height, width = image.shape[:2]
+        print(f"Mask {mask.shape[1]}x{mask.shape[0]} disesuaikan ke ukuran citra {width}x{height}")
+        if abs(mask.shape[1] / mask.shape[0] - width / height) > 0.01 * width / height:
+            print("Peringatan: rasio sisi mask dan citra berbeda, posisi lubang bisa bergeser")
+        # nearest neighbor menjaga mask tetap hitam-putih, tanpa nilai abu-abu di tepi
+        mask = cv2.resize(mask, (width, height), interpolation=cv2.INTER_NEAREST)
     mask = cv2.threshold(mask, 127, 255, cv2.THRESH_BINARY)[1]
 
     if args.method == "telea":
